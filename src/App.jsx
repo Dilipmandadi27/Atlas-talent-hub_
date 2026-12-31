@@ -170,8 +170,8 @@ const LEADERS = [
   {
     name: 'Hari Golla',
     role: 'Director • Head of RPO & Bulk Hiring',
-    exp: 'Mandate-Led Delivery',
-    bio: 'Leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s focused expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks.',
+    exp: '17 Years Industry Experience',
+    bio: ' With 17 years of industry experience, Hari leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s focused expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks. He works closely with employers to understand each role, build the right shortlist, and keep hiring on schedule. His focus is on careful screening, clear communication, compliant onboarding, and post-joining support, so that both clients and candidates get a smooth hiring experience.',
     img: '/Hari_Golla.png',
   },
 ];
@@ -932,13 +932,13 @@ export default function App() {
                 <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
                   <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Mission</div>
                   <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
-                    Turn hiring from a bottleneck into a competitive edge—matching extraordinary talent with ambitious teams at speed, precision, and zero compromise.
+                    To connect the right talent with the right opportunities through reliable, ethical and result-driven HR solutions.
                   </p>
                 </div>
                 <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
                   <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Vision</div>
                   <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
-                    Architect the borderless talent engine of tomorrow—where every career finds its apex and every category leader scales effortlessly from India to the world.
+                    To be a trusted workforce partner, empowering businesses and shaping successful careers.
                   </p>
                 </div>
               </div>
