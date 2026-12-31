@@ -19,7 +19,6 @@ import {
   Users,
   X,
 } from 'lucide-react';
-
 const FORM_ENDPOINT =
   (typeof window !== 'undefined' && window.__ATLAS_FORMSPREE_ENDPOINT__) ||
   'https://formspree.io/f/mjyrzavq';
