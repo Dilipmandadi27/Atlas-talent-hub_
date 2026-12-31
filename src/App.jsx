@@ -171,7 +171,7 @@ const LEADERS = [
     name: 'Hari Golla',
     role: 'Director • Head of RPO & Bulk Hiring',
     exp: '17 Years Industry Experience',
-    bio: ' With 17 years of industry experience, Hari leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s focused expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks. He works closely with employers to understand each role, build the right shortlist, and keep hiring on schedule. His focus is on careful screening, clear communication, compliant onboarding, and post-joining support, so that both clients and candidates get a smooth hiring experience.',
+    bio: 'With 17 years of industry experience, Hari leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s focused expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks. He works closely with employers to understand each role, build the right shortlist, and keep hiring on schedule. His focus is on careful screening, clear communication, compliant onboarding, and post-joining support, so that both clients and candidates get a smooth hiring experience.',
     img: '/Hari_Golla.png',
   },
 ];
@@ -1247,13 +1247,13 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-lg min-w-0 flex flex-col">
-                <div className="aspect-[4/3] sm:h-80 rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
+                <div className="relative aspect-[4/3] sm:h-80 lg:aspect-auto lg:h-auto lg:flex-1 lg:min-h-[20rem] rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
                   {!leaderImgError ? (
                     <img
                       src={LEADERS[leaderIdx].img}
                       alt={LEADERS[leaderIdx].name}
                       onError={() => setLeaderImgError(true)}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-top lg:absolute lg:inset-0"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-[#0B1528] via-[#132340] to-[#2563EB] flex flex-col items-center justify-center text-white p-6 text-center">
@@ -1267,7 +1267,7 @@ export default function App() {
                 </div>
                 <div className="mt-4">
                   <div className="font-extrabold text-[#0B1528] truncate">{LEADERS[leaderIdx].name}</div>
-                  <div className="text-xs text-[#475569] truncate">
+                  <div className="text-xs text-[#475569]">
                     {LEADERS[leaderIdx].role} &bull; {LEADERS[leaderIdx].exp}
                   </div>
                 </div>
