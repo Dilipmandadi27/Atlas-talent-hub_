@@ -494,7 +494,7 @@ export default function App() {
 
   const FORM_ENDPOINT =
     (typeof window !== 'undefined' && window.__ATLAS_FORMSPREE_ENDPOINT__) ||
-    'https://formspree.io/f/mljnvrvq';
+    'https://formspree.io/f/mjyrzavq';
 
   const submitFormPayload = async (formKey, payload, successMessage) => {
     setSubmittingForm(formKey);
