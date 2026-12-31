@@ -18,12 +18,15 @@ import {
   Zap,
   Award,
   Users,
-  Linkedin,
+  ExternalLink,
   Sparkles,
 } from 'lucide-react';
 
 const GOOGLE_MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=Premises+No.+401+TECHNOCITY+TTC+Industrial+Area+Mahape+Navi+Mumbai+400710';
+
+// Paste your company LinkedIn page link here. The button stays hidden while this is empty.
+const LINKEDIN_URL = '';
 
 const MARQUEE_ITEMS = [
   'Permanent Recruitment',
@@ -459,6 +462,7 @@ export default function App() {
   const [contactTab, setContactTab] = useState('office');
   const [formGreeting, setFormGreeting] = useState(null);
   const [candidateFileName, setCandidateFileName] = useState('');
+  const [candidateFile, setCandidateFile] = useState(null);
   const [modalData, setModalData] = useState(null);
   const [toast, setToast] = useState('');
   const [submittingForm, setSubmittingForm] = useState('');
@@ -506,7 +510,7 @@ export default function App() {
     if (clientPaused) return;
     const id = setInterval(() => {
       setClientIdx((i) => (i + 1) % CLIENTS.length);
-    }, 1000);
+    }, 4500);
     return () => clearInterval(id);
   }, [clientPaused]);
 
@@ -514,7 +518,7 @@ export default function App() {
     if (sectorPaused) return;
     const id = setInterval(() => {
       setSectorIdx((i) => (i + 1) % SECTORS.length);
-    }, 1000);
+    }, 4500);
     return () => clearInterval(id);
   }, [sectorPaused]);
 
@@ -522,7 +526,7 @@ export default function App() {
     if (feedbackPaused) return;
     const id = setInterval(() => {
       setFeedbackIdx((i) => (i + 1) % FEEDBACK.length);
-    }, 1000);
+    }, 4500);
     return () => clearInterval(id);
   }, [feedbackPaused]);
 
@@ -535,17 +539,20 @@ export default function App() {
     (typeof window !== 'undefined' && window.__ATLAS_FORMSPREE_ENDPOINT__) ||
     'https://formspree.io/f/mjyrzavq';
 
-  const submitFormPayload = async (formKey, payload, successMessage) => {
+  const submitFormPayload = async (formKey, payload, successMessage, file) => {
     setSubmittingForm(formKey);
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+      let body = JSON.stringify(payload);
+      const headers = { Accept: 'application/json' };
+      if (file) {
+        // Files must go as FormData; the browser sets Content-Type itself
+        body = new FormData();
+        Object.entries(payload).forEach(([key, value]) => body.append(key, value));
+        body.append('resume', file);
+      } else {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers, body });
       if (!res.ok) {
         throw new Error(`Submission failed (${res.status})`);
       }
@@ -564,7 +571,7 @@ export default function App() {
     if (!q) return;
     const t = q.toLowerCase();
     let reply =
-      'I can help you with the locations, I can help you with the services we provide, I can help you with the industries or sectors we cover, and I can help you with the contact details of our team.';
+      'Sorry, I do not have that information. Please WhatsApp +91 88793 44041 or email enquiry@atlastalenthub.com. I can also help with our locations, services and sectors.';
 
     if (
       t.includes('what can you do') ||
@@ -579,15 +586,6 @@ export default function App() {
         'I can help you with the locations, I can help you with the services we provide, I can help you with the industries or sectors we cover, and I can help you with the contact details of our team.';
     } else if (t.includes('how are you') || t.includes('how r u') || t.includes('how are u')) {
       reply = 'Hello! I am doing great, thank you for asking. How may I help you today?';
-    } else if (
-      t.includes('contact') ||
-      t.includes('email') ||
-      t.includes('phone') ||
-      t.includes('call') ||
-      t.includes('team')
-    ) {
-      reply =
-        'Reach our team at enquiry@atlastalenthub.com, call or WhatsApp +91 88793 44041, or visit our Mahape, Navi Mumbai desk.';
     } else if (t.includes('office') || t.includes('mahape') || t.includes('address') || t.includes('location') || t.includes('where')) {
       reply =
         'Our headquarters is in Mahape, Navi Mumbai (Premises No. 401, Fourth Floor, "A" Wing, "TECHNOCITY", TTC Industrial Area, 400710). We also recruit across Mumbai, Thane, Pune, Bengaluru, Hyderabad, Delhi NCR, and overseas mandates.';
@@ -622,7 +620,7 @@ export default function App() {
     } else if (t.includes('contract')) {
       reply =
         'Contract Staffing helps scale project-based and fixed-term teams with full statutory compliance and attendance tracking.';
-    } else if (t.includes('rpo')) {
+    } else if (/\brpo\b/.test(t)) {
       reply =
         'RPO (Recruitment Process Outsourcing) embeds dedicated talent pods aligned to your quarterly hiring forecasts and ATS metrics.';
     } else if (t.includes('payroll')) {
@@ -634,7 +632,16 @@ export default function App() {
     } else if (t.includes('client')) {
       reply =
         'Our valued clients include FatakPay, L&T Finance, SpoctoX, Startek, and Northern Arc, along with specialized recovery and FinServe partners.';
-    } else if (t.includes('hi') || t.includes('hello') || t.includes('hey')) {
+    } else if (
+      t.includes('contact') ||
+      t.includes('email') ||
+      t.includes('phone') ||
+      /\bcall\b/.test(t) ||
+      /\bteam\b/.test(t)
+    ) {
+      reply =
+        'Reach our team at enquiry@atlastalenthub.com, call or WhatsApp +91 88793 44041, or visit our Mahape, Navi Mumbai desk.';
+    } else if (/\b(hi|hello|hey)\b/.test(t)) {
       reply =
         'Hello! Welcome to Atlas Talent Hub. I can help you with the locations, the services we provide, the industries or sectors we cover, and the contact details of our team.';
     }
@@ -955,7 +962,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Valued Clients Automated 1s Carousel */}
+        {/* Valued Clients Automated Carousel */}
         <section
           id="clients"
           className="py-14 sm:py-16 bg-white border-b border-slate-100"
@@ -1074,7 +1081,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 10 Industry Sectors Automated 1s Carousel */}
+        {/* 10 Industry Sectors Automated Carousel */}
         <section
           id="sectors"
           className="py-16 sm:py-20 bg-[#0B1528] text-white"
@@ -1309,7 +1316,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Testimonials Automated 1s Carousel */}
+        {/* Testimonials Automated Carousel */}
         <section
           className="py-16 sm:py-20 bg-white"
           onMouseEnter={() => setFeedbackPaused(true)}
@@ -1577,6 +1584,8 @@ export default function App() {
                       <option>Permanent Recruitment</option>
                       <option>Bulk Hiring Services</option>
                       <option>Executive Search</option>
+                      <option>Overseas Recruitment</option>
+                      <option>Deputation Services</option>
                       <option>Contract Staffing &amp; RPO</option>
                       <option>Payroll Management</option>
                     </select>
@@ -1602,6 +1611,7 @@ export default function App() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
+                    const formElement = e.currentTarget;
                     const ok = await submitFormPayload(
                       'candidates',
                       {
@@ -1609,7 +1619,8 @@ export default function App() {
                         ...candidateForm,
                         uploadedFileName: candidateFileName || 'None',
                       },
-                      'Candidate enquiry submitted!'
+                      'Candidate enquiry submitted!',
+                      candidateFile
                     );
                     if (ok) {
                       setFormGreeting({
@@ -1626,6 +1637,8 @@ export default function App() {
                         resumeUrl: '',
                       });
                       setCandidateFileName('');
+                      setCandidateFile(null);
+                      formElement.reset();
                     }
                   }}
                   className="space-y-4"
@@ -1687,7 +1700,11 @@ export default function App() {
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx"
-                        onChange={(e) => setCandidateFileName(e.target.files?.[0]?.name || '')}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          setCandidateFile(file);
+                          setCandidateFileName(file?.name || '');
+                        }}
                         className="hidden"
                       />
                     </label>
@@ -1757,15 +1774,17 @@ export default function App() {
               </form>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <a
-                  href="https://www.linkedin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs text-white transition-colors"
-                >
-                  <Linkedin className="w-3.5 h-3.5 text-sky-400" />
-                  <span>LinkedIn</span>
-                </a>
+                {LINKEDIN_URL && (
+                  <a
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-xs text-white transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
+                    <span>LinkedIn</span>
+                  </a>
+                )}
                 <a
                   href="https://wa.me/918879344041"
                   target="_blank"
