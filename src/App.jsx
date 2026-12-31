@@ -1,305 +1,1829 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Plus,
+  Bot,
+  Send,
+  MapPin,
+  Phone,
+  Mail,
+  MessageCircle,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Zap,
+  Award,
+  Users,
+} from 'lucide-react';
 
-const OFFICE_ADDRESS =
-  'Premises No. 401, Fourth Floor, "A" Wing, "TECHNOCITY", TTC Industrial area, MIDC Mahape, Navi Mumbai, Tal.& Dist. Thane, 400710.';
-const CONTACT_EMAIL = 'enquiry@atlastalenthub.com';
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mljnvrvq';
+const MARQUEE_ITEMS = [
+  'Permanent Recruitment',
+  'Bulk Hiring Services',
+  'Executive Search',
+  'Overseas Recruitment',
+  'Deputation Services',
+  'Contract Staffing',
+  'RPO Solutions',
+  'Payroll Management',
+  '514+ Placements',
+  '15+ Years HR Expertise',
+];
 
 const CLIENTS = [
-  { name: 'FatakPay', src: '/assets/clients/fatakpay.png', sector: 'Fintech & Credit' },
-  { name: 'L&T Finance', src: '/assets/clients/lt-finance.png', sector: 'BFSI' },
-  { name: 'SpoctoX', src: '/assets/clients/spoctox.png', sector: 'Collections Tech' },
-  { name: 'Startek', src: '/assets/clients/startek.png', sector: 'CX & Telecalling' },
-  { name: 'Northern Arc', src: '/assets/clients/northern-arc.png', sector: 'Structured Finance' },
+  { name: 'FatakPay', sub: 'Fintech & Digital Credit', logo: 'assets/clients/fatakpay.png', badge: 'FatakPay', bg: '#FFFFFF', fg: '#3B1E6D', accent: '#F97316' },
+  { name: 'L&T Finance', sub: 'NBFC & Retail Lending', logo: 'assets/clients/lt-finance.png', badge: 'L&T Finance', bg: '#FACC15', fg: '#111827', accent: '#0284C7' },
+  { name: 'SpoctoX', sub: 'AI & Collections Tech', logo: 'assets/clients/spoctox.png', badge: 'spocto X', bg: '#FFFFFF', fg: '#111827', accent: '#2563EB' },
+  { name: 'Startek', sub: 'Global CX & Operations', logo: 'assets/clients/startek.png', badge: 'STARTEK', bg: '#FFFFFF', fg: '#1F2937', accent: '#9333EA' },
+  { name: 'Northern Arc', sub: 'Structured Credit & Capital', logo: 'assets/clients/northern-arc.png', badge: 'NORTHERN ARC', bg: '#FFFFFF', fg: '#0F172A', accent: '#22D3EE' },
 ];
 
 const SERVICES = [
   {
-    title: 'BFSI & FinTech Staffing',
-    desc: 'Field officers, telecallers, relationship managers, and collections specialists across Navi Mumbai, Mumbai, Thane, and Pan-India.',
+    title: 'Permanent Recruitment',
+    hover: 'Full-time specialist, BFSI, and leadership hiring with retention SLAs.',
+    details: 'Structured talent mapping, technical calibration, and offer-to-joining engagement for core permanent roles.',
+    img: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80',
   },
   {
-    title: 'RPO & Bulk Hiring Drives',
-    desc: 'High-volume recruitment pods, walk-in drives, and SLA-backed onboarding for fast-scaling enterprises.',
+    title: 'Bulk Hiring Services',
+    hover: 'Rapid branch, sales, collections, and operations recruitment drives.',
+    details: 'Multi-city assessment pods and high-velocity sourcing engineered for fintech and NBFC expansion.',
+    img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80',
   },
   {
-    title: 'Executive & Leadership Search',
-    desc: 'Confidential mandates for regional heads, operations leads, and revenue builders.',
+    title: 'Executive Search',
+    hover: 'Confidential CXO, VP, and business-head mandates.',
+    details: 'Direct market intelligence, board-aligned scorecards, and discreet stakeholder management.',
+    img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Overseas Recruitment',
+    hover: 'Cross-border hiring, compliance, and international deployment.',
+    details: 'End-to-end coordination for GCC, APAC, and global enterprise hiring mandates.',
+    img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Deputation Services',
+    hover: 'Skilled technical and commercial manpower deputed on-site.',
+    details: 'Flexible deputation models with clear governance and rapid replacement coverage.',
+    img: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Contract Staffing',
+    hover: 'Project-based and fixed-term workforce scaling.',
+    details: 'Complete statutory management, attendance tracking, and contract lifecycle administration.',
+    img: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'RPO',
+    hover: 'Dedicated recruitment process outsourcing & ATS analytics.',
+    details: 'Embedded talent pods aligned to quarterly hiring forecasts, funnel metrics, and cost-per-hire goals.',
+    img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Payroll Management',
+    hover: 'Compliant payroll processing, PF/ESIC, and onboarding.',
+    details: 'Accurate monthly disbursement, tax documentation, and audit-ready HR compliance.',
+    img: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=900&q=80',
   },
 ];
 
-function BrandLogo({ className = 'h-14' }) {
-  const [imgFailed, setImgFailed] = useState(false);
+const SECTORS = [
+  {
+    name: 'BPO/KPO & ITES',
+    desc: 'Voice, non-voice, operations leads, and quality pods for high-volume delivery centers.',
+    img: 'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Banking & Financial Services',
+    desc: 'Credit underwriting, wealth, collections, risk, and branch leadership for banks & NBFCs.',
+    img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Construction & Real Estate',
+    desc: 'Project directors, QS, PMC, sales, and leasing talent across metro corridors.',
+    img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Engineering & Manufacturing',
+    desc: 'Plant heads, automation engineers, EHS, and supply chain specialists.',
+    img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Hospitality',
+    desc: 'General managers, culinary leaders, and guest experience operations.',
+    img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Oil & Gas',
+    desc: 'Technical specialists, HSE officers, and EPC project professionals.',
+    img: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Information Technology',
+    desc: 'Cloud, data, product engineering, cybersecurity, and delivery managers.',
+    img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'FMCG',
+    desc: 'Modern trade, GT/MT sales heads, brand managers, and distribution leads.',
+    img: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Healthcare & Life Sciences',
+    desc: 'Clinical operations, regulatory affairs, diagnostics, and hospital leadership.',
+    img: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    name: 'Logistics & SCM',
+    desc: 'Fleet operations, 3PL network planners, warehouse heads, and compliance teams.',
+    img: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+  },
+];
 
-  if (!imgFailed) {
+const MOTTOS = [
+  {
+    title: '01. Our Size is our Strength.',
+    body: 'Direct partner involvement paired with a nationwide recruiter network lets us mobilize quickly without enterprise bureaucracy.',
+  },
+  {
+    title: '02. Our Success is our People.',
+    body: 'Domain-trained talent researchers and account specialists vet every candidate for capability, integrity, and culture fit.',
+  },
+  {
+    title: '03. We Deliver the Best to the Clients.',
+    body: 'Clear SLAs, transparent pipeline updates, and post-joining support ensure long-term hiring outcomes.',
+  },
+];
+
+const LEADERS = [
+  {
+    name: 'Hari Golla',
+    role: 'Director • Head of RPO & Bulk Hiring',
+    exp: '17 Years Experience',
+    bio: 'Leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s 5-year expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks.',
+    img: 'Hari_Golla.png',
+  },
+];
+
+const WHY_CHOOSE_US = [
+  {
+    icon: Zap,
+    title: 'Rapid Turnaround & SLA Discipline',
+    desc: 'Pre-vetted talent pools and dedicated pods compress time-to-shortlist across urgent bulk and specialist mandates.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Audit-Ready Statutory Compliance',
+    desc: 'End-to-end governance for contract staffing, deputation, and payroll—covering PF, ESIC, and onboarding checks.',
+  },
+  {
+    icon: Users,
+    title: 'BFSI & Enterprise Domain Depth',
+    desc: '15+ years of HR leadership with hands-on execution for fintech, NBFCs, collections, CX, and corporate teams.',
+  },
+  {
+    icon: Award,
+    title: 'Partner-Led Accountability',
+    desc: 'Direct leadership involvement, transparent funnel reporting, and post-joining support for long-term retention.',
+  },
+];
+
+const FEEDBACK = [
+  {
+    quote: 'Atlas Talent Hub ramped up our Vashi and Turbhe acquisition pods ahead of schedule with strong retention.',
+    author: 'Amitabh Sawant',
+    role: 'Talent Partner • Vashi, Navi Mumbai (FatakPay)',
+  },
+  {
+    quote: 'Consistent screening quality and compliant onboarding across Mahape and Mumbai mandates for L&T Finance workflows.',
+    author: 'Priyanka Joshi',
+    role: 'Regional HR Lead • Mahape / Mumbai',
+  },
+  {
+    quote: 'From operations leads to specialist analysts, Atlas Talent Hub matches Ghansoli and SpoctoX-grade execution.',
+    author: 'Siddharth Gokhale',
+    role: 'Operations Head • Ghansoli, Navi Mumbai',
+  },
+  {
+    quote: 'Reliable SLA adherence on CX and voice hiring drives with zero compliance gaps.',
+    author: 'Meenakshi Iyer',
+    role: 'Delivery Lead • Airoli (Startek Partner)',
+  },
+  {
+    quote: 'Strong credit and risk talent pipeline across western India with responsive partner support.',
+    author: 'Vivek Deshmukh',
+    role: 'VP People • Lower Parel (Northern Arc)',
+  },
+  {
+    quote: 'Quick turnaround for field recovery executives and team leads across Navi Mumbai and Thane.',
+    author: 'Rajesh Nair',
+    role: 'Operations Director • RR Debt Solutions',
+  },
+  {
+    quote: 'Their screening quality drastically reduced our early attrition on tele-collections and MIS roles.',
+    author: 'Kavita Sharma',
+    role: 'HR Manager • KSB Recovery Solutions',
+  },
+  {
+    quote: 'Dependable hiring partner for urgent bulk drives with transparent weekly pipeline updates.',
+    author: 'Ajay Kulkarni',
+    role: 'Founder • Ajet Debt Recovery Solutions',
+  },
+  {
+    quote: 'From compliance-ready onboarding to fast replacements, Atlas Talent Hub has been a huge asset.',
+    author: 'Snehal Patil',
+    role: 'People Lead • Vashi Credit Advisory',
+  },
+  {
+    quote: 'Great understanding of BFSI collections and customer support workflows—highly recommended.',
+    author: 'Rohan Desai',
+    role: 'Regional Head • Apex FinServe Partners',
+  },
+];
+
+function useViewportSlots() {
+  const [sizes, setSizes] = useState({ clients: 3, sectors: 4, feedback: 3 });
+
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      setSizes({
+        clients: w >= 1024 ? 3 : w >= 640 ? 2 : 1,
+        sectors: w >= 1024 ? 4 : w >= 640 ? 2 : 1,
+        feedback: w >= 768 ? 3 : 1,
+      });
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  return sizes;
+}
+
+function BrandLogo({ className = 'h-11 sm:h-14' }) {
+  const [imgError, setImgError] = useState(false);
+
+  if (!imgError) {
     return (
       <img
-        src="/Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
+        src="Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
         alt="Atlas Talent Hub"
-        onError={() => setImgFailed(true)}
-        className={`w-auto object-contain rounded-xl bg-[#FAF9F6] px-4 py-2 border border-[#D4AF37]/40 ${className}`}
+        onError={() => setImgError(true)}
+        className={`${className} w-auto object-contain rounded-xl bg-[#FAF9F6] px-2.5 py-1 shadow-lg border border-amber-200/40`}
       />
     );
   }
 
   return (
     <div
-      className={`inline-flex items-center gap-3 rounded-xl bg-[#FAF9F6] px-4 py-2 border border-[#D4AF37]/40 text-[#0B1021] ${className}`}
+      className={`${className} inline-flex items-center justify-center rounded-xl bg-[#FAF9F6] px-3 py-1 shadow-lg border border-amber-200/40`}
+      aria-label="Atlas Talent Hub"
     >
-      <svg viewBox="0 0 64 64" className="h-full w-auto" aria-hidden="true">
-        <polygon points="32,4 54,26 46,34 32,20 18,34 10,26" fill="#1A242B" />
-        <polygon points="10,38 18,30 32,44 46,30 54,38 32,60" fill="#C9973B" />
-      </svg>
-      <div className="leading-tight text-left">
-        <div className="font-serif text-lg font-bold tracking-[0.18em]">ATLAS</div>
-        <div className="text-[10px] font-semibold tracking-[0.22em] text-[#52606D]">
+      <svg viewBox="0 0 220 130" className="h-full w-auto" role="img" aria-label="Atlas Talent Hub">
+        <g transform="translate(50, 2) scale(1.0)">
+          <polygon points="48,10 58,21 30,48 12,48" fill="#1A2226" />
+          <polygon points="12,52 48,90 66,70 54,58 48,65 34,52" fill="#1A2226" />
+          <polygon points="56,52 72,52 50,74 44,68" fill="#1A2226" />
+          <polygon points="72,10 108,48 86,48 64,26 52,38 42,28" fill="#C68E35" />
+          <polygon points="108,52 72,90 54,70 66,58 72,65 86,52" fill="#C68E35" />
+        </g>
+        <text x="110" y="106" textAnchor="middle" fill="#111827" fontSize="26" fontWeight="900" letterSpacing="4">
+          ATLAS
+        </text>
+        <text x="110" y="124" textAnchor="middle" fill="#374151" fontSize="11" fontWeight="700" letterSpacing="5">
           TALENT HUB
-        </div>
-      </div>
+        </text>
+      </svg>
     </div>
   );
 }
 
 function ClientLogoTile({ client }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
+  const [imgError, setImgError] = useState(false);
+
+  if (!imgError) {
     return (
-      <div className="flex h-20 items-center justify-center rounded-lg bg-[#F8F7F4] px-4 text-center">
-        <span className="font-serif text-lg font-semibold text-[#0B1021]">{client.name}</span>
+      <div
+        className="w-full h-28 rounded-2xl border border-slate-200/70 flex items-center justify-center px-4 py-2 relative overflow-hidden"
+        style={{ backgroundColor: client.bg }}
+      >
+        <img
+          src={client.logo}
+          alt={`${client.name} logo`}
+          onError={() => setImgError(true)}
+          className="max-h-full max-w-full object-contain"
+        />
       </div>
     );
   }
+
   return (
-    <div className="flex h-20 items-center justify-center rounded-lg bg-[#F8F7F4] p-3">
-      <img
-        src={client.src}
-        alt={`${client.name} logo`}
-        onError={() => setFailed(true)}
-        className="max-h-full w-auto object-contain"
+    <div
+      className="w-full h-28 rounded-2xl border border-slate-200/70 flex items-center justify-center px-4 relative overflow-hidden"
+      style={{ backgroundColor: client.bg, color: client.fg }}
+    >
+      <span className="font-black text-xl tracking-tight">{client.badge}</span>
+      <span
+        className="absolute bottom-3 left-5 right-5 h-1.5 rounded-full"
+        style={{ backgroundColor: client.accent }}
       />
     </div>
   );
 }
 
-export default function App() {
-  const [leaderImgFailed, setLeaderImgFailed] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('');
+function DigitCounter({ target, pad, label, highlight, delay = 0 }) {
+  const [val, setVal] = useState(0);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
+  useEffect(() => {
+    const duration = 1200;
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setVal(Math.floor(eased * target));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+      else setVal(target);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
+  const digits = String(val).padStart(pad, '0').split('');
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`rounded-2xl p-5 sm:p-6 text-center shadow-xl border ${
+        highlight
+          ? 'bg-gradient-to-br from-[#2563EB] to-[#6366F1] border-white/15'
+          : 'bg-[#0B1528] border-white/10'
+      }`}
+    >
+      <div className="flex items-center justify-center gap-1.5 mb-2.5">
+        {digits.map((d, i) => (
+          <span
+            key={i}
+            className="inline-flex items-center justify-center min-w-[2.1rem] sm:min-w-[2.25rem] h-[2.6rem] sm:h-[2.85rem] px-1.5 rounded-lg bg-white text-[#0B1528] font-extrabold text-xl sm:text-2xl shadow"
+          >
+            {d}
+          </span>
+        ))}
+        <span className={`font-extrabold text-xl ml-0.5 ${highlight ? 'text-white' : 'text-blue-400'}`}>
+          +
+        </span>
+      </div>
+      <div className={`text-xs font-bold uppercase tracking-widest ${highlight ? 'text-white' : 'text-blue-200'}`}>
+        {label}
+      </div>
+    </motion.div>
+  );
+}
+
+export default function App() {
+  const slots = useViewportSlots();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [clientIdx, setClientIdx] = useState(0);
+  const [clientPaused, setClientPaused] = useState(false);
+  const [sectorIdx, setSectorIdx] = useState(0);
+  const [sectorPaused, setSectorPaused] = useState(false);
+  const [feedbackIdx, setFeedbackIdx] = useState(0);
+  const [feedbackPaused, setFeedbackPaused] = useState(false);
+  const [openMotto, setOpenMotto] = useState(0);
+  const [leaderIdx, setLeaderIdx] = useState(0);
+  const [leaderImgError, setLeaderImgError] = useState(false);
+  const [contactTab, setContactTab] = useState('office');
+  const [formGreeting, setFormGreeting] = useState(null);
+  const [candidateFileName, setCandidateFileName] = useState('');
+  const [modalData, setModalData] = useState(null);
+  const [toast, setToast] = useState('');
+  const [submittingForm, setSubmittingForm] = useState('');
+
+  const [employerForm, setEmployerForm] = useState({
+    company: '',
+    contactPerson: '',
+    email: '',
+    phone: '',
+    volume: '',
+    service: 'Permanent Recruitment',
+    notes: '',
+  });
+  const [candidateForm, setCandidateForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    experience: '',
+    role: '',
+    resumeUrl: '',
+  });
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+
+  const [lyncOpen, setLyncOpen] = useState(false);
+  const [lyncInput, setLyncInput] = useState('');
+  const lyncEndRef = useRef(null);
+  const [lyncMessages, setLyncMessages] = useState([
+    {
+      from: 'bot',
+      text: 'Welcome to Atlas Talent Hub! I am Lync, your 24/7 AI assistant. Are you looking for B2B partnership for our recruitment services, exploring career opportunities, or do you have a quick question?',
+    },
+  ]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    lyncEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [lyncMessages, lyncOpen]);
+
+  useEffect(() => {
+    if (clientPaused) return;
+    const id = setInterval(() => {
+      setClientIdx((i) => (i + 1) % CLIENTS.length);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [clientPaused]);
+
+  useEffect(() => {
+    if (sectorPaused) return;
+    const id = setInterval(() => {
+      setSectorIdx((i) => (i + 1) % SECTORS.length);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [sectorPaused]);
+
+  useEffect(() => {
+    if (feedbackPaused) return;
+    const id = setInterval(() => {
+      setFeedbackIdx((i) => (i + 1) % FEEDBACK.length);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [feedbackPaused]);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3200);
+  };
+
+  const FORM_ENDPOINT =
+    (typeof window !== 'undefined' && window.__ATLAS_FORMSPREE_ENDPOINT__) ||
+    'https://formspree.io/f/mljnvrvq';
+
+  const submitFormPayload = async (formKey, payload, successMessage) => {
+    setSubmittingForm(formKey);
     try {
-      const res = await fetch(FORMSPREE_ENDPOINT, {
+      const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
       });
-      if (res.ok) {
-        setStatusMsg('Inquiry received. Our Mahape desk will respond shortly.');
-        form.reset();
-      } else {
-        setStatusMsg('Could not send right now. Please email enquiry@atlastalenthub.com.');
+      if (!res.ok) {
+        throw new Error(`Submission failed (${res.status})`);
       }
+      showToast(successMessage);
+      return true;
     } catch {
-      setStatusMsg('Network error. Please email enquiry@atlastalenthub.com.');
+      showToast('Could not send online—please use WhatsApp (+91 88793 44041) or email us.');
+      return false;
+    } finally {
+      setSubmittingForm('');
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#0B1021] text-[#FAF9F6] font-sans">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0B1021]/95 backdrop-blur">
-        <div className="mx-auto flex h-20 sm:h-24 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a href="#top" className="flex items-center">
-            <BrandLogo className="h-14 sm:h-[74px]" />
-          </a>
-          <nav className="hidden md:flex items-center gap-8 text-sm text-[#E5E7EB]">
-            <a href="#services" className="hover:text-[#D4AF37] transition">Services</a>
-            <a href="#leadership" className="hover:text-[#D4AF37] transition">Leadership</a>
-            <a href="#clients" className="hover:text-[#D4AF37] transition">Valued Clients</a>
-            <a href="#contact" className="rounded-full bg-[#D4AF37] px-5 py-2.5 font-semibold text-[#0B1021] hover:bg-[#E5C158] transition">
-              Contact
-            </a>
-          </nav>
-        </div>
-      </header>
+  const handleLyncReply = (rawText) => {
+    const q = rawText.trim();
+    if (!q) return;
+    const t = q.toLowerCase();
+    let reply =
+      'I apologize—I do not have exact information on that right now. Please reach out to our team directly via WhatsApp (+91 88793 44041), email (connect@atlastalenthub.com), or by filling out our Contact Form below.';
 
-      <main id="top">
-        <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24">
-          <p className="text-xs uppercase tracking-[0.28em] text-[#D4AF37]">
-            Navi Mumbai • Mumbai • Thane • Pan-India
-          </p>
-          <h1 className="mt-4 font-serif text-4xl sm:text-6xl font-semibold leading-tight max-w-4xl">
-            Precision BFSI Hiring, RPO &amp; Bulk Talent Architecture.
-          </h1>
-          <p className="mt-5 max-w-2xl text-base sm:text-lg text-[#CBD5E1]">
-            Built for high-velocity telecalling hubs, lending portfolios, and enterprise hiring
-            mandates across Maharashtra and India.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a
-              href="#contact"
-              className="rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0B1021] hover:bg-[#E5C158] transition"
-            >
-              Request Hiring Proposal
+    if (
+      t.includes('who are you') ||
+      t.includes('what do you do') ||
+      t.includes('your name') ||
+      t.includes('about you')
+    ) {
+      reply =
+        'I am Lync, the AI assistant for Atlas Talent Hub. I am here to help our clients and candidates get served better—just like an intelligent guide—by answering questions about our 8 recruitment services, 10 industry sectors, partnerships, and office contact details.';
+    } else if (t.includes('how are you') || t.includes('how r u') || t.includes('how are u')) {
+      reply = 'Hello! I am doing great, thank you for asking. How may I help you today?';
+    } else if (
+      t.includes('b2b') ||
+      t.includes('partner') ||
+      t.includes('hire') ||
+      t.includes('looking for') ||
+      t.includes('collaborat') ||
+      t.includes('requirement')
+    ) {
+      reply =
+        'Congratulations on taking the next step toward scaling your team! Our leadership would love to partner with you. Please reach out via WhatsApp (+91 88793 44041), email connect@atlastalenthub.com, or submit the Employers Enquiry form in the Contact section.';
+    } else if (t.includes('permanent')) {
+      reply =
+        'Permanent Recruitment covers full-time specialist, BFSI, and leadership hiring with retention SLAs and structured talent mapping.';
+    } else if (t.includes('bulk')) {
+      reply =
+        'Bulk Hiring Services deliver rapid branch, sales, collections, and operations recruitment drives across multiple cities.';
+    } else if (t.includes('executive') || t.includes('cxo')) {
+      reply =
+        'Executive Search handles confidential CXO, VP, and business-head mandates with board-aligned scorecards.';
+    } else if (t.includes('overseas')) {
+      reply =
+        'Overseas Recruitment supports cross-border hiring, compliance, and international deployment for GCC, APAC, and global mandates.';
+    } else if (t.includes('deputation')) {
+      reply =
+        'Deputation Services provide skilled technical and commercial manpower deputed on-site with rapid replacement coverage.';
+    } else if (t.includes('contract')) {
+      reply =
+        'Contract Staffing helps scale project-based and fixed-term teams with full statutory compliance and attendance tracking.';
+    } else if (t.includes('rpo')) {
+      reply =
+        'RPO (Recruitment Process Outsourcing) embeds dedicated talent pods aligned to your quarterly hiring forecasts and ATS metrics.';
+    } else if (t.includes('payroll')) {
+      reply =
+        'Payroll Management ensures accurate monthly disbursement, PF/ESIC compliance, tax documentation, and audit-ready onboarding.';
+    } else if (t.includes('service')) {
+      reply =
+        'We offer 8 Core Services: Permanent Recruitment, Bulk Hiring Services, Executive Search, Overseas Recruitment, Deputation Services, Contract Staffing, RPO, and Payroll Management.';
+    } else if (t.includes('client')) {
+      reply =
+        'Our valued clients include FatakPay, L&T Finance, SpoctoX, Startek, and Northern Arc, along with specialized recovery and FinServe partners.';
+    } else if (t.includes('office') || t.includes('vashi') || t.includes('mahape') || t.includes('address') || t.includes('location')) {
+      reply =
+        'Our corporate office is at: Premises No. 401, Fourth Floor, "A" Wing, "TECHNOCITY", TTC Industrial area, MIDC Mahape, Navi Mumbai, Tal. & Dist. Thane, 400710.';
+    } else if (t.includes('hi') || t.includes('hello') || t.includes('hey')) {
+      reply =
+        'Hello! Welcome to Atlas Talent Hub. Are you exploring B2B partnerships for our recruitment services, hiring talent, or looking for a role?';
+    }
+
+    setLyncMessages((prev) => [
+      ...prev,
+      { from: 'user', text: q },
+      { from: 'bot', text: reply },
+    ]);
+    setLyncInput('');
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen w-full max-w-[100vw] bg-white text-[#0F172A] overflow-x-clip">
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+          html, body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; max-width: 100%; overflow-x: clip; }
+          .font-editorial-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+          @keyframes marqueeScroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+          }
+          @keyframes metallicSweep {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            100% { transform: translateX(260%) skewX(-22deg); }
+          }
+          .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 28s linear infinite;
+            will-change: transform;
+          }
+          .metallic-shine {
+            position: absolute;
+            inset: 0;
+            width: 42%;
+            background: linear-gradient(
+              90deg,
+              transparent 0%,
+              rgba(255, 255, 255, 0.08) 35%,
+              rgba(253, 224, 71, 0.34) 50%,
+              rgba(255, 255, 255, 0.08) 65%,
+              transparent 100%
+            );
+            animation: metallicSweep 4.8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 15;
+          }
+        `}</style>
+
+        {/* Sticky Navigation with Glassmorphism */}
+        <header
+          className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 backdrop-blur-xl ${
+            scrolled
+              ? 'bg-[#0B1528]/85 shadow-xl border-b border-white/15'
+              : 'bg-[#0B1528]/45 border-b border-white/10'
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-2">
+            <a href="#home" className="flex items-center shrink-0">
+              <BrandLogo className="h-14 sm:h-[74px] px-5 sm:px-8" />
             </a>
-            <a
-              href="#clients"
-              className="rounded-full border border-white/20 px-7 py-3 text-sm font-medium text-white hover:border-[#D4AF37] transition"
+
+            <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-200">
+              <a href="#home" className="hover:text-white transition-colors">Home</a>
+              <a href="#about" className="hover:text-white transition-colors">About</a>
+              <a href="#clients" className="hover:text-white transition-colors">Clients</a>
+              <a href="#services" className="hover:text-white transition-colors">Services</a>
+              <a href="#sectors" className="hover:text-white transition-colors">Sectors</a>
+              <a href="#team" className="hover:text-white transition-colors">Leadership</a>
+              <a href="#contact" className="hover:text-white transition-colors">Contact</a>
+            </nav>
+
+            <div className="hidden lg:flex items-center gap-3">
+              <a
+                href="https://wa.me/918879344041?text=Hello%20Atlas%20Talent%20Hub%2C%20I%20need%20recruitment%20support."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow transition-colors"
+              >
+                WhatsApp 88793 44041
+              </a>
+              <a
+                href="#contact"
+                onClick={() => {
+                  setContactTab('employers');
+                  setFormGreeting(null);
+                }}
+                className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-lg transition-colors"
+              >
+                Hire Talent
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="lg:hidden p-2 rounded-lg text-white hover:bg-white/10"
+              aria-label="Toggle menu"
             >
-              View Valued Clients
-            </a>
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="lg:hidden bg-[#0B1528]/95 backdrop-blur-xl border-t border-white/10 px-5 py-5 space-y-3 text-sm text-slate-200"
+              >
+                {['home', 'about', 'clients', 'services', 'sectors', 'team', 'contact'].map((sec) => (
+                  <a
+                    key={sec}
+                    href={`#${sec}`}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-1.5 capitalize hover:text-white"
+                  >
+                    {sec}
+                  </a>
+                ))}
+                <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                  <a
+                    href="https://wa.me/918879344041?text=Hello%20Atlas%20Talent%20Hub%2C%20I%20need%20recruitment%20support."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 text-center py-2.5 rounded-full bg-emerald-500 text-white font-bold text-xs"
+                  >
+                    WhatsApp 88793 44041
+                  </a>
+                  <a
+                    href="#contact"
+                    onClick={() => {
+                      setContactTab('employers');
+                      setFormGreeting(null);
+                      setMobileOpen(false);
+                    }}
+                    className="flex-1 text-center py-2.5 rounded-full bg-[#2563EB] text-white font-bold text-xs"
+                  >
+                    Hire Talent
+                  </a>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
+
+        {/* Hero Section */}
+        <section
+          id="home"
+          className="relative bg-gradient-to-br from-[#0B1528] via-[#132340] to-[#0B1528] text-white pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-40 lg:pb-32 overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#2563EB]/20 blur-3xl" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0"
+            >
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-sm text-blue-200 font-medium max-w-full">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                <span className="truncate">15+ Years HR Industry Experience &bull; 5 Years Leading Atlas Talent Hub</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] break-words">
+                Right Talent.{' '}
+                <span className="font-editorial-serif italic font-semibold text-amber-300 text-[1.12em] sm:text-[1.16em] tracking-normal">
+                  Zero Friction.
+                </span>{' '}
+                Built for Scale.
+              </h1>
+
+              <p className="text-sm sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                Atlas Talent Hub partners with high-growth BFSI, Fintech, IT, and enterprise teams across India and overseas—delivering vetted leaders, bulk mandates, and compliant workforce solutions.
+              </p>
+
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-1 sm:pt-2">
+                <a
+                  href="#contact"
+                  onClick={() => {
+                    setContactTab('employers');
+                    setFormGreeting(null);
+                  }}
+                  className="w-full sm:w-auto text-center px-6 sm:px-7 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-xl transition-colors"
+                >
+                  Employers Enquiry
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => {
+                    setContactTab('candidates');
+                    setFormGreeting(null);
+                  }}
+                  className="w-full sm:w-auto text-center px-6 sm:px-7 py-3.5 rounded-full border border-white/25 hover:bg-white/10 text-white text-sm font-semibold transition-colors"
+                >
+                  Candidates Enquiry
+                </a>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.75, delay: 0.1 }}
+              className="lg:col-span-5 min-w-0"
+            >
+              <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[16/11] sm:h-[380px] lg:h-[420px]">
+                <img
+                  src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80"
+                  alt="Atlas Talent Hub executive consultation"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </motion.div>
           </div>
         </section>
 
-        <section id="services" className="border-t border-white/10 bg-[#10172E] py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#D4AF37]">Core Capabilities</h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {SERVICES.map((item) => (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-white/10 bg-[#0B1021]/80 p-6"
-                >
-                  <h3 className="font-serif text-2xl text-white">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">{item.desc}</p>
+        {/* Animated Digit-Box Metrics */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7 }}
+          className="relative z-20 -mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <DigitCounter target={514} pad={3} label="People Placed" delay={0.05} />
+            <DigitCounter target={7} pad={2} label="Clients" highlight delay={0.14} />
+            <DigitCounter target={15} pad={2} label="Years Industry Experience" delay={0.22} />
+            <DigitCounter target={5} pad={1} label="Years Handling Atlas Talent Hub" delay={0.3} />
+          </div>
+        </motion.section>
+
+        {/* Premium Infinite Marquee with Outlined Boxes & Metallic Shine */}
+        <div className="marquee-wrap mt-12 py-5 bg-gradient-to-r from-[#0B1528] via-[#132340] to-[#0B1528] border-y border-amber-300/25 overflow-hidden relative">
+          <div className="metallic-shine" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-16 bg-gradient-to-r from-[#0B1528] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-16 bg-gradient-to-l from-[#0B1528] to-transparent z-10" />
+          <div className="marquee-track items-center gap-5 sm:gap-6 relative z-10">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex items-center gap-5 sm:gap-6 shrink-0">
+                {MARQUEE_ITEMS.map((item) => (
+                  <span key={`${dup}-${item}`} className="inline-flex items-center gap-5 sm:gap-6">
+                    <span className="px-3.5 sm:px-4 py-2 rounded-full border border-amber-300/45 bg-white/10 text-[11px] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-amber-100 shadow-inner whitespace-nowrap">
+                      {item}
+                    </span>
+                    <span className="font-editorial-serif italic text-amber-300 text-lg leading-none">
+                      &bull;
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* About Us Section */}
+        <section id="about" className="py-16 sm:py-20 bg-[#F4F7FB] border-b border-slate-200/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65 }}
+              className="lg:col-span-6 space-y-5 min-w-0"
+            >
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-slate-200">
+                About Us
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B1528]">
+                Consultative{' '}
+                <span className="font-editorial-serif italic font-semibold text-[#2563EB] text-[1.15em]">
+                  Talent Advisory
+                </span>{' '}
+                Rooted in Execution
+              </h2>
+              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                Headquartered in Vashi, Navi Mumbai, Atlas Talent Hub brings 15+ years of HR industry leadership and 5 years of specialized delivery across BFSI, fintech, IT, and enterprise mandates. We pair disciplined market mapping with statutory compliance so teams scale without friction.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4 pt-1">
+                <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Mission</div>
+                  <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                    Be the most reliable and transparent recruitment partner for employers and professionals.
+                  </p>
                 </div>
+                <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Vision</div>
+                  <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                    Elevate careers and power sustainable workforce expansion across India and overseas.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7 }}
+              className="lg:col-span-6 min-w-0"
+            >
+              <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200 aspect-[16/11] sm:h-[390px]">
+                <img
+                  src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80"
+                  alt="Atlas Talent Hub team collaboration"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Valued Clients Automated 1s Carousel */}
+        <section
+          id="clients"
+          className="py-14 sm:py-16 bg-white border-b border-slate-100"
+          onMouseEnter={() => setClientPaused(true)}
+          onMouseLeave={() => setClientPaused(false)}
+          onTouchStart={() => setClientPaused(true)}
+          onTouchEnd={() => setClientPaused(false)}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-9">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-xs font-bold uppercase tracking-wider mb-2">
+                Valued Clients
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1528]">
+                Trusted by Fintech, NBFC &amp; CX Leaders
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 leading-relaxed">
+                We partner with high-growth financial services, technology, and customer experience brands across India. Every engagement is built on speed, screening rigor, and lasting retention.
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-5">
+                <button
+                  type="button"
+                  aria-label="Previous client"
+                  onClick={() => setClientIdx((i) => (i - 1 + CLIENTS.length) % CLIENTS.length)}
+                  className="p-2.5 rounded-full bg-[#F4F7FB] hover:bg-[#2563EB] hover:text-white transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next client"
+                  onClick={() => setClientIdx((i) => (i + 1) % CLIENTS.length)}
+                  className="p-2.5 rounded-full bg-[#F4F7FB] hover:bg-[#2563EB] hover:text-white transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {Array.from({ length: slots.clients }, (_, offset) => {
+                const c = CLIENTS[(clientIdx + offset) % CLIENTS.length];
+                return (
+                  <motion.div
+                    key={`${clientIdx}-${offset}-${c.name}`}
+                    initial={{ opacity: 0.75, x: 18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    whileHover={{ y: -10, scale: 1.03 }}
+                    transition={{ duration: 0.28 }}
+                    className="h-full bg-[#F4F7FB] rounded-3xl border border-slate-200/80 hover:border-[#2563EB]/60 p-5 sm:p-6 flex flex-col items-center text-center justify-between gap-4 shadow-sm hover:shadow-2xl transition-shadow"
+                >
+                  <ClientLogoTile client={c} />
+                  <div>
+                      <div className="text-base font-extrabold text-[#0B1528]">{c.name}</div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569] mt-0.5">
+                        {c.sub}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 8 Core Services */}
+        <section id="services" className="py-16 sm:py-20 lg:py-24 bg-[#F4F7FB]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-slate-200 mb-3">
+                Core Services
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B1528]">
+                8 Specialized Talent &amp;{' '}
+                <span className="font-editorial-serif italic font-semibold text-[#2563EB] text-[1.15em]">
+                  Workforce
+                </span>{' '}
+                Solutions
+              </h2>
+              <p className="text-sm text-[#475569] mt-3 leading-relaxed">
+                From executive mandates to rapid bulk hiring and compliant payroll operations, we cover the full talent lifecycle. Hover any card to preview capabilities or click to explore full details.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {SERVICES.map((s) => (
+                <motion.button
+                  key={s.title}
+                  whileHover={{ y: -6 }}
+                  type="button"
+                  onClick={() =>
+                    setModalData({
+                      kicker: 'Service Overview',
+                      title: s.title,
+                      img: s.img,
+                      body: `${s.hover} ${s.details}`,
+                    })
+                  }
+                  className="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#2563EB] text-left flex flex-col justify-between shadow-sm transition-colors"
+                >
+                  <div>
+                    <div className="h-36 w-full overflow-hidden bg-slate-100">
+                      <img src={s.img} alt={s.title} className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-bold text-base text-[#0B1528]">{s.title}</h3>
+                      <p className="text-xs text-[#475569] mt-2 leading-relaxed">{s.hover}</p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 text-xs font-bold text-[#2563EB] inline-flex items-center gap-1">
+                    Learn More <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </motion.button>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="leadership" className="border-t border-white/10 py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#D4AF37]">Leadership</h2>
-            <div className="mt-8 grid gap-8 md:grid-cols-12 items-start rounded-2xl border border-white/10 bg-[#10172E] p-6 sm:p-8">
-              <div className="md:col-span-7 space-y-4">
-                <h3 className="font-serif text-3xl text-white">Hari Golla</h3>
-                <p className="text-sm font-medium text-[#D4AF37]">
-                  Director • Head of RPO &amp; Bulk Hiring • 17 Years Experience
-                </p>
-                <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">
-                  Leads enterprise RPO programs, multi-city bulk recruitment drives, and BFSI
-                  talent delivery across Navi Mumbai, Mumbai, Thane, and Pan-India. Focused on
-                  turnaround speed, compliance, and scalable frontline teams.
-                </p>
+        {/* 10 Industry Sectors Automated 1s Carousel */}
+        <section
+          id="sectors"
+          className="py-16 sm:py-20 bg-[#0B1528] text-white"
+          onMouseEnter={() => setSectorPaused(true)}
+          onMouseLeave={() => setSectorPaused(false)}
+          onTouchStart={() => setSectorPaused(true)}
+          onTouchEnd={() => setSectorPaused(false)}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 text-blue-300 text-xs font-bold uppercase tracking-wider mb-3">
+                Our Expertise
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                10 Industry{' '}
+                <span className="font-editorial-serif italic font-normal text-amber-300 text-[1.18em]">
+                  Sectors
+                </span>{' '}
+                We Serve
+              </h2>
+              <p className="text-sm text-slate-300 mt-2.5 leading-relaxed">
+                Our recruiters map domain-specific talent across banking, fintech, manufacturing, IT, and logistics. Select any sector to view role coverage and hiring focus.
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-5">
+                <button
+                  type="button"
+                  aria-label="Previous sector"
+                  onClick={() => setSectorIdx((i) => (i - 1 + SECTORS.length) % SECTORS.length)}
+                  className="p-2.5 rounded-full bg-white/10 hover:bg-[#2563EB] text-white transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next sector"
+                  onClick={() => setSectorIdx((i) => (i + 1) % SECTORS.length)}
+                  className="p-2.5 rounded-full bg-white/10 hover:bg-[#2563EB] text-white transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
-              <div className="md:col-span-5">
-                {!leaderImgFailed ? (
-                  <img
-                    src="/Hari_Golla.png"
-                    alt="Hari Golla — Director, Head of RPO & Bulk Hiring"
-                    onError={() => setLeaderImgFailed(true)}
-                    className="aspect-[4/3] w-full rounded-xl object-cover border border-white/10"
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {Array.from({ length: slots.sectors }, (_, offset) => {
+                const sec = SECTORS[(sectorIdx + offset) % SECTORS.length];
+                return (
+                  <motion.button
+                    key={`${sectorIdx}-${offset}-${sec.name}`}
+                    initial={{ opacity: 0.7, x: 18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.35 }}
+                    whileHover={{ y: -5 }}
+                    type="button"
+                    onClick={() =>
+                      setModalData({
+                        kicker: 'Industry Sector',
+                        title: sec.name,
+                        img: sec.img,
+                        body: `${sec.desc} Backed by 15+ years of HR consulting and active engagements across Mumbai, Navi Mumbai, and pan-India hubs.`,
+                      })
+                    }
+                    className="rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-400 text-left overflow-hidden transition-colors"
+                  >
+                    <div className="h-32 w-full overflow-hidden bg-white/10">
+                      <img src={sec.img} alt={sec.name} className="w-full h-full object-cover object-center" />
+                    </div>
+                    <div className="p-4">
+                      <div className="text-sm font-bold text-white">{sec.name}</div>
+                      <p className="text-[11px] text-slate-300 mt-1 line-clamp-2">{sec.desc}</p>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 3 Motto Accordion */}
+        <section className="py-16 sm:py-20 bg-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-9">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-xs font-bold uppercase tracking-wider mb-2">
+                Operating Principles
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1528]">
+                Our success rides on a 3 motto chart plan.
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 max-w-xl mx-auto">
+                Every mandate is guided by partner-led agility, specialized talent research, and measurable SLA delivery.
+              </p>
+            </div>
+            <div className="space-y-3">
+              {MOTTOS.map((m, idx) => {
+                const active = openMotto === idx;
+                return (
+                  <div key={m.title} className="rounded-2xl border border-slate-200 bg-[#F4F7FB] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenMotto(active ? -1 : idx)}
+                      className="w-full flex items-center justify-between gap-4 p-5 text-left font-bold text-[#0B1528]"
+                    >
+                      <span>{m.title}</span>
+                      <span
+                        className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-transform ${
+                          active
+                            ? 'rotate-45 bg-[#2563EB] text-white border-[#2563EB]'
+                            : 'bg-white text-[#0B1528] border-slate-300'
+                        }`}
+                      >
+                        <Plus className="w-4 h-4" />
+                      </span>
+                    </button>
+                    {active && (
+                      <div className="px-5 pb-5 text-sm text-[#475569] leading-relaxed">{m.body}</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Leadership Section */}
+        <section id="team" className="py-16 sm:py-20 bg-[#F4F7FB]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-slate-200 mb-2">
+                Leadership
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1528]">
+                Practice Heads &amp; Advisory
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 leading-relaxed">
+                Meet the leadership guiding executive search, RPO, bulk hiring, and strategic talent advisory across Mumbai and Navi Mumbai.
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+              <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg flex flex-col justify-center min-w-0">
+                <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-xs font-bold uppercase tracking-wider mb-4">
+                  {LEADERS[leaderIdx].exp}
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1528]">
+                  {LEADERS[leaderIdx].name}
+                </h3>
+                <p className="text-sm font-semibold text-[#2563EB] mt-1">
+                  {LEADERS[leaderIdx].role}
+                </p>
+                <p className="text-sm sm:text-base text-[#475569] leading-relaxed mt-5">
+                  {LEADERS[leaderIdx].bio}
+                </p>
+                <div className="mt-6 pt-6 border-t border-slate-100 grid sm:grid-cols-2 gap-4 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-[#F4F7FB] border border-slate-200/70">
+                    <div className="font-bold text-[#0B1528]">Core Focus</div>
+                    <p className="text-[#475569] mt-1">CXO Mandates, RPO &amp; Bulk Hiring Drives</p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F4F7FB] border border-slate-200/70">
+                    <div className="font-bold text-[#0B1528]">Key Markets</div>
+                    <p className="text-[#475569] mt-1">Mumbai, Navi Mumbai &amp; Pan-India BFSI</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-lg min-w-0 flex flex-col">
+                <div className="aspect-[4/3] sm:h-80 rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
+                  {!leaderImgError ? (
+                    <img
+                      src={LEADERS[leaderIdx].img}
+                      alt={LEADERS[leaderIdx].name}
+                      onError={() => setLeaderImgError(true)}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#0B1528] via-[#132340] to-[#2563EB] flex flex-col items-center justify-center text-white p-6 text-center">
+                      <div className="w-20 h-20 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-3xl font-extrabold mb-3">
+                        HG
+                      </div>
+                      <div className="text-lg font-bold">{LEADERS[leaderIdx].name}</div>
+                      <div className="text-xs text-blue-200 mt-1">{LEADERS[leaderIdx].role}</div>
+                    </div>
+                  )}
+                </div>
+                <div className="mt-4">
+                  <div className="font-extrabold text-[#0B1528] truncate">{LEADERS[leaderIdx].name}</div>
+                  <div className="text-xs text-[#475569] truncate">
+                    {LEADERS[leaderIdx].role} &bull; {LEADERS[leaderIdx].exp}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Why Choose Us Section */}
+        <section id="why-choose-us" className="py-16 sm:py-20 bg-gradient-to-b from-white to-[#F4F7FB] border-t border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-slate-200 mb-3">
+                Why Choose Us
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B1528]">
+                Built for{' '}
+                <span className="font-editorial-serif italic font-semibold text-[#2563EB] text-[1.15em]">
+                  Precision
+                </span>{' '}
+                &amp; Long-Term Scale
+              </h2>
+              <p className="text-sm text-[#475569] mt-2.5 leading-relaxed">
+                We combine consultative sourcing, statutory discipline, and partner-led accountability so every hire performs from day one.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {WHY_CHOOSE_US.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.title}
+                    whileHover={{ y: -6 }}
+                    className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-[#0B1528] text-amber-300 flex items-center justify-center mb-4">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-bold text-base text-[#0B1528]">{item.title}</h3>
+                    <p className="text-xs text-[#475569] mt-2 leading-relaxed">{item.desc}</p>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials Automated 1s Carousel */}
+        <section
+          className="py-16 sm:py-20 bg-white"
+          onMouseEnter={() => setFeedbackPaused(true)}
+          onMouseLeave={() => setFeedbackPaused(false)}
+          onTouchStart={() => setFeedbackPaused(true)}
+          onTouchEnd={() => setFeedbackPaused(false)}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-xs font-bold uppercase tracking-wider mb-2">
+                Testimonials
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1528]">
+                Feedback from Local &amp; Enterprise Partners
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 leading-relaxed">
+                Hear how enterprise brands and specialized recovery partners across Navi Mumbai and India rely on Atlas Talent Hub for timely, compliant hiring.
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-5">
+                <button
+                  type="button"
+                  aria-label="Previous testimonial"
+                  onClick={() => setFeedbackIdx((i) => (i - 1 + FEEDBACK.length) % FEEDBACK.length)}
+                  className="p-2.5 rounded-full bg-[#F4F7FB] hover:bg-[#2563EB] hover:text-white transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next testimonial"
+                  onClick={() => setFeedbackIdx((i) => (i + 1) % FEEDBACK.length)}
+                  className="p-2.5 rounded-full bg-[#F4F7FB] hover:bg-[#2563EB] hover:text-white transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              {Array.from({ length: slots.feedback }, (_, offset) => {
+                const item = FEEDBACK[(feedbackIdx + offset) % FEEDBACK.length];
+                return (
+                  <motion.div
+                    key={`${feedbackIdx}-${offset}-${item.author}`}
+                    initial={{ opacity: 0.7, x: 18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="p-6 sm:p-7 rounded-2xl bg-[#F4F7FB] border border-slate-200/80 flex flex-col justify-between"
+                  >
+                    <p className="text-sm text-[#475569] leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
+                    <div className="mt-5 font-bold text-sm text-[#0B1528]">
+                      {item.author}
+                      <span className="block text-xs font-normal text-[#475569]">{item.role}</span>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Low-Opacity 130px Sky-Blue Gradient Editorial Brand Banner Above Contact */}
+        <div className="bg-white pt-12 sm:pt-14 pb-4 text-center select-none overflow-hidden border-t border-slate-100 px-3">
+          <p className="font-editorial-serif italic font-bold text-[42px] sm:text-[90px] lg:text-[130px] leading-none tracking-tight bg-gradient-to-r from-sky-400 via-sky-500 to-cyan-300 bg-clip-text text-transparent opacity-25 break-words">
+            Atlas Talent Hub
+          </p>
+        </div>
+
+        {/* 3-Tab Contact Section */}
+        <section id="contact" className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-sky-100/80 to-blue-100/80">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-slate-200 mb-2">
+                Contact
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B1528]">
+                Get in Touch with Atlas Talent Hub
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 max-w-xl mx-auto">
+                Visit our Vashi corporate office, submit an employer hiring mandate, or share your candidate profile directly with our team.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-2.5 mb-7">
+              {[
+                { id: 'office', label: 'Office Address' },
+                { id: 'employers', label: 'Employers Enquiry' },
+                { id: 'candidates', label: 'Candidates Enquiry' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setContactTab(tab.id);
+                    setFormGreeting(null);
+                  }}
+                  className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                    contactTab === tab.id
+                      ? 'bg-[#2563EB] text-white shadow'
+                      : 'bg-white text-[#0B1528] border border-slate-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-5 sm:p-10 border border-slate-200 shadow-lg">
+              {formGreeting && (
+                <div className="mb-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div className="text-sm">
+                    <div className="font-extrabold">{formGreeting.title}</div>
+                    <p className="mt-1 text-emerald-900/90">{formGreeting.message}</p>
+                  </div>
+                </div>
+              )}
+
+              {contactTab === 'office' && (
+                <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+                  <div className="lg:col-span-5 space-y-4 text-sm min-w-0">
+                    <h3 className="text-xl font-extrabold text-[#0B1528]">Atlas Talent Hub Corporate Office</h3>
+                    <p className="text-[#475569] flex items-start gap-2">
+                      <MapPin className="w-4 h-4 text-[#2563EB] shrink-0 mt-1" />
+                      <span>
+                        Premises No. 401, Fourth Floor, &ldquo;A&rdquo; Wing, &ldquo;TECHNOCITY&rdquo;, TTC Industrial area, MIDC Mahape, Navi Mumbai, Tal. &amp; Dist. Thane, 400710.
+                      </span>
+                    </p>
+                    <p className="text-[#475569] flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-[#2563EB] shrink-0" />
+                      <span><strong className="text-[#0B1528]">Phone:</strong> +91 88793 44041</span>
+                    </p>
+                    <p className="text-[#475569] flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span><strong className="text-[#0B1528]">WhatsApp:</strong> +91 88793 44041</span>
+                    </p>
+                    <p className="text-[#475569] flex items-center gap-2 break-all">
+                      <Mail className="w-4 h-4 text-[#2563EB] shrink-0" />
+                      <span><strong className="text-[#0B1528]">Email:</strong> connect@atlastalenthub.com</span>
+                    </p>
+                    <a
+                      href="https://wa.me/918879344041?text=Hi%20Atlas%20Talent%20Hub%2C%20I%20need%20immediate%20support."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold"
+                    >
+                      Immediate WhatsApp Support
+                    </a>
+                  </div>
+                  <div className="lg:col-span-7 h-64 sm:h-72 rounded-2xl overflow-hidden border border-slate-200 min-w-0">
+                    <iframe
+                      title="Atlas Talent Hub Office Location Pin — TECHNOCITY, MIDC Mahape, Navi Mumbai 400710"
+                      src="https://www.google.com/maps?q=Premises%20No.%20401%2C%20Fourth%20Floor%2C%20A%20Wing%2C%20TECHNOCITY%2C%20TTC%20Industrial%20area%2C%20MIDC%20Mahape%2C%20Navi%20Mumbai%20400710&output=embed"
+                      className="w-full h-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {contactTab === 'employers' && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const ok = await submitFormPayload(
+                      'employers',
+                      { formType: 'Employers Enquiry', ...employerForm },
+                      'Employer enquiry submitted!'
+                    );
+                    if (ok) {
+                      setFormGreeting({
+                        title: 'Thank you for your Employers Enquiry!',
+                        message:
+                          'Thank you, our team will get back to you soon with tailored hiring options and SLA timelines.',
+                      });
+                      setEmployerForm({
+                        company: '',
+                        contactPerson: '',
+                        email: '',
+                        phone: '',
+                        volume: '',
+                        service: 'Permanent Recruitment',
+                        notes: '',
+                      });
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <input
+                      type="text"
+                      required
+                      value={employerForm.company}
+                      onChange={(e) => setEmployerForm({ ...employerForm, company: e.target.value })}
+                      placeholder="Company Name"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={employerForm.contactPerson}
+                      onChange={(e) => setEmployerForm({ ...employerForm, contactPerson: e.target.value })}
+                      placeholder="Contact Person & Designation"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input
+                      type="email"
+                      required
+                      value={employerForm.email}
+                      onChange={(e) => setEmployerForm({ ...employerForm, email: e.target.value })}
+                      placeholder="Work Email"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      value={employerForm.phone}
+                      onChange={(e) => setEmployerForm({ ...employerForm, phone: e.target.value })}
+                      placeholder="Contact Number"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="number"
+                      min="1"
+                      value={employerForm.volume}
+                      onChange={(e) => setEmployerForm({ ...employerForm, volume: e.target.value })}
+                      placeholder="Hiring Volume"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <select
+                      value={employerForm.service}
+                      onChange={(e) => setEmployerForm({ ...employerForm, service: e.target.value })}
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    >
+                      <option>Permanent Recruitment</option>
+                      <option>Bulk Hiring Services</option>
+                      <option>Executive Search</option>
+                      <option>Contract Staffing &amp; RPO</option>
+                      <option>Payroll Management</option>
+                    </select>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={employerForm.notes}
+                    onChange={(e) => setEmployerForm({ ...employerForm, notes: e.target.value })}
+                    placeholder="Share role requirements, locations, and SLA expectations..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
                   />
-                ) : (
-                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-[#0B1021] font-serif text-4xl text-[#D4AF37]">
-                    HG
+                  <button
+                    type="submit"
+                    disabled={submittingForm === 'employers'}
+                    className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-sm font-semibold"
+                  >
+                    {submittingForm === 'employers' ? 'Submitting...' : 'Submit Employer Enquiry'}
+                  </button>
+                </form>
+              )}
+
+              {contactTab === 'candidates' && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const ok = await submitFormPayload(
+                      'candidates',
+                      {
+                        formType: 'Candidates Enquiry',
+                        ...candidateForm,
+                        uploadedFileName: candidateFileName || 'None',
+                      },
+                      'Candidate enquiry submitted!'
+                    );
+                    if (ok) {
+                      setFormGreeting({
+                        title: 'Thank you for your Candidates Enquiry!',
+                        message:
+                          'Thank you, our team will get back to you soon if your profile matches an active mandate.',
+                      });
+                      setCandidateForm({
+                        name: '',
+                        email: '',
+                        phone: '',
+                        experience: '',
+                        role: '',
+                        resumeUrl: '',
+                      });
+                      setCandidateFileName('');
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <input
+                      type="text"
+                      required
+                      value={candidateForm.name}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, name: e.target.value })}
+                      placeholder="Full Name"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={candidateForm.email}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, email: e.target.value })}
+                      placeholder="Email Address"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <input
+                      type="tel"
+                      required
+                      value={candidateForm.phone}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, phone: e.target.value })}
+                      placeholder="Phone Number"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={candidateForm.experience}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, experience: e.target.value })}
+                      placeholder="Years of Experience"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={candidateForm.role}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, role: e.target.value })}
+                      placeholder="Target Role / Sector"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <input
+                      type="url"
+                      value={candidateForm.resumeUrl}
+                      onChange={(e) => setCandidateForm({ ...candidateForm, resumeUrl: e.target.value })}
+                      placeholder="Resume / LinkedIn URL (optional)"
+                      className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-slate-200 text-sm"
+                    />
+                    <label className="px-4 py-3 rounded-xl bg-[#F4F7FB] border border-dashed border-slate-300 text-sm text-[#475569] flex items-center justify-between cursor-pointer hover:border-[#2563EB]">
+                      <span className="truncate">
+                        {candidateFileName ? `Selected: ${candidateFileName}` : 'Upload Resume (optional)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={(e) => setCandidateFileName(e.target.files?.[0]?.name || '')}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={submittingForm === 'candidates'}
+                    className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#0B1528] hover:bg-[#2563EB] disabled:opacity-60 text-white text-sm font-semibold"
+                  >
+                    {submittingForm === 'candidates' ? 'Submitting...' : 'Submit Candidate Enquiry'}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="bg-[#0B1528] text-slate-300 pt-14 pb-8 border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-10 border-b border-white/10 text-sm">
+            <div>
+              <a href="#home" className="inline-flex items-center">
+                <BrandLogo className="h-14 sm:h-16" />
+              </a>
+              <p className="text-slate-400 mt-3 leading-relaxed">
+                15+ years of HR industry experience and 5 years leading Atlas Talent Hub across India and overseas.
+              </p>
+            </div>
+            <div>
+              <div className="text-white font-bold uppercase text-xs tracking-wider mb-3">Quick Links</div>
+              <ul className="space-y-2">
+                <li><a href="#about" className="hover:text-white">About</a></li>
+                <li><a href="#services" className="hover:text-white">Services</a></li>
+                <li><a href="#clients" className="hover:text-white">Clients</a></li>
+                <li><a href="#contact" className="hover:text-white">Contact</a></li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-white font-bold uppercase text-xs tracking-wider mb-3">Newsletter</div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const ok = await submitFormPayload(
+                    'newsletter',
+                    { formType: 'Newsletter', email: newsletterEmail },
+                    'Subscribed to Atlas Talent Hub updates!'
+                  );
+                  if (ok) setNewsletterEmail('');
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Work email"
+                  className="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400"
+                />
+                <button
+                  type="submit"
+                  disabled={submittingForm === 'newsletter'}
+                  className="px-4 py-2.5 rounded-xl bg-[#2563EB] disabled:opacity-60 text-white font-semibold shrink-0"
+                >
+                  {submittingForm === 'newsletter' ? '...' : 'Join'}
+                </button>
+              </form>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex items-center justify-center text-center text-xs text-slate-400">
+            <span>&copy; 2026 Atlas Talent Hub. All rights reserved.</span>
+          </div>
+        </footer>
+
+        {/* Toast */}
+        {toast && (
+          <div className="fixed bottom-5 left-4 right-4 sm:right-auto sm:left-5 z-50 bg-[#0B1528] text-white px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-medium border border-white/15 max-w-md">
+            {toast}
+          </div>
+        )}
+
+        {/* Right-Side AI Chatbot Toggle (Golden Background, Deep Navy Bot Icon) */}
+        <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40">
+          <button
+            type="button"
+            onClick={() => setLyncOpen((v) => !v)}
+            aria-label="Open AI Assistant"
+            className="p-3 sm:p-3.5 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-600 text-[#0B1528] shadow-2xl border border-amber-200/80 flex items-center justify-center transition-transform hover:scale-105"
+          >
+            <Bot className="w-7 h-7 sm:w-[32px] sm:h-[32px] text-[#0B1528]" />
+          </button>
+        </div>
+
+        {/* Right-Side AI Chatbot Window */}
+        <AnimatePresence>
+          {lyncOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 18, scale: 0.96 }}
+              className="fixed bottom-20 sm:bottom-24 right-4 left-4 sm:left-auto sm:right-5 z-50 sm:w-[340px] max-w-[340px] ml-auto bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden"
+            >
+              <div className="bg-[#0B1528] text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                  <div className="font-extrabold text-sm">Lync &bull; 24/7 AI Assistant</div>
+                  <div className="text-[11px] text-blue-200">Atlas Talent Hub Concierge</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLyncOpen(false)}
+                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="p-4 space-y-3 max-h-72 overflow-y-auto text-xs bg-[#F4F7FB]">
+                {lyncMessages.map((m, i) => (
+                  <div
+                    key={i}
+                    className={
+                      m.from === 'user'
+                        ? 'bg-[#2563EB] text-white p-2.5 rounded-2xl ml-auto max-w-[85%]'
+                        : 'bg-white p-3 rounded-2xl border border-slate-200 text-[#0B1528] max-w-[90%]'
+                    }
+                  >
+                    {m.text}
+                  </div>
+                ))}
+                <div ref={lyncEndRef} />
+              </div>
+
+              <div className="px-4 py-2 flex flex-wrap gap-1.5 bg-white border-t border-slate-100">
+                {['Services', 'B2B Partnership'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => handleLyncReply(chip)}
+                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F4F7FB] text-[#0B1528] hover:bg-blue-50"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleLyncReply(lyncInput);
+                }}
+                className="p-3 bg-white border-t border-slate-100 flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={lyncInput}
+                  onChange={(e) => setLyncInput(e.target.value)}
+                  placeholder="Ask Lync anything..."
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F4F7FB] text-xs border border-slate-200"
+                />
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center shrink-0"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Detail Modal */}
+        <AnimatePresence>
+          {modalData && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-[#0B1528]/70 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => setModalData(null)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 16 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+              >
+                <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#F4F7FB] text-[#2563EB] text-[11px] font-bold uppercase tracking-wider">
+                      {modalData.kicker}
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1528] mt-2">{modalData.title}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalData(null)}
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#0B1528] shrink-0"
+                  >
+                    Close
+                  </button>
+                </div>
+                {modalData.img && (
+                  <div className="h-48 sm:h-52 rounded-2xl overflow-hidden bg-slate-100">
+                    <img src={modalData.img} alt={modalData.title} className="w-full h-full object-cover object-center" />
                   </div>
                 )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="clients" className="border-t border-white/10 bg-[#10172E] py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#D4AF37]">Valued Clients</h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {CLIENTS.map((client) => (
-                <div
-                  key={client.name}
-                  className="rounded-xl border border-white/10 bg-[#0B1021] p-4"
-                >
-                  <ClientLogoTile client={client} />
-                  <p className="mt-3 text-sm font-semibold text-white">{client.name}</p>
-                  <p className="text-xs text-[#94A3B8]">{client.sector}</p>
+                <p className="text-sm text-[#475569] leading-relaxed">{modalData.body}</p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <a
+                    href="#contact"
+                    onClick={() => {
+                      setContactTab('employers');
+                      setFormGreeting(null);
+                      setModalData(null);
+                    }}
+                    className="px-6 py-2.5 rounded-full bg-[#2563EB] text-white text-xs font-bold"
+                  >
+                    Proceed to Enquiry
+                  </a>
+                  <a
+                    href="https://wa.me/918879344041?text=Hi%20Atlas%20Talent%20Hub%2C%20I%20want%20more%20details."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-2.5 rounded-full bg-emerald-500 text-white text-xs font-bold"
+                  >
+                    Chat on WhatsApp
+                  </a>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="border-t border-white/10 py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 md:grid-cols-2">
-            <div>
-              <h2 className="font-serif text-3xl sm:text-4xl text-[#D4AF37]">Corporate Office</h2>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#CBD5E1]">
-                {OFFICE_ADDRESS}
-              </p>
-              <p className="mt-4 text-sm text-white">
-                Email:{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#D4AF37] underline">
-                  {CONTACT_EMAIL}
-                </a>
-              </p>
-            </div>
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-4 rounded-2xl border border-white/10 bg-[#10172E] p-6"
-            >
-              <input
-                type="text"
-                name="name"
-                required
-                placeholder="Your Name"
-                className="w-full rounded-lg border border-white/15 bg-[#0B1021] px-4 py-3 text-sm text-white"
-              />
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder="Work Email"
-                className="w-full rounded-lg border border-white/15 bg-[#0B1021] px-4 py-3 text-sm text-white"
-              />
-              <textarea
-                name="message"
-                rows={4}
-                required
-                placeholder="Hiring volume, locations, or RPO requirements..."
-                className="w-full rounded-lg border border-white/15 bg-[#0B1021] px-4 py-3 text-sm text-white"
-              />
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-[#D4AF37] py-3 text-sm font-semibold text-[#0B1021] hover:bg-[#E5C158] transition"
-              >
-                Send Inquiry
-              </button>
-              {statusMsg && <p className="text-sm text-[#E5C158]">{statusMsg}</p>}
-            </form>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-white/10 bg-[#070B17] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-6 px-4 sm:px-6">
-          <BrandLogo className="h-14 sm:h-16" />
-          <div className="text-center sm:text-right text-xs text-[#94A3B8] space-y-1">
-            <p>{CONTACT_EMAIL} • Mahape, Navi Mumbai</p>
-            <div className="flex items-center justify-center sm:justify-end gap-4 pt-1 text-[#CBD5E1]">
-              <span aria-label="LinkedIn">in</span>
-              <span aria-label="Instagram">ig</span>
-              <span aria-label="X">x</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-
-      <button
-        type="button"
-        onClick={() => setChatOpen((prev) => !prev)}
-        className="fixed bottom-5 right-5 z-50 rounded-full bg-[#D4AF37] px-4 py-3 text-xs font-bold text-[#0B1021] shadow-lg"
-      >
-        {chatOpen ? 'Close Lync AI' : 'Ask Lync AI'}
-      </button>
-      {chatOpen && (
-        <div className="fixed bottom-20 right-5 z-50 w-80 rounded-2xl border border-[#D4AF37]/40 bg-[#0B1021] p-4 text-xs text-[#E2E8F0] shadow-2xl space-y-2">
-          <p className="font-semibold text-[#D4AF37]">Lync AI Assistant</p>
-          <p>Office: {OFFICE_ADDRESS}</p>
-          <p>Contact: {CONTACT_EMAIL}</p>
-        </div>
-      )}
-    </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }
