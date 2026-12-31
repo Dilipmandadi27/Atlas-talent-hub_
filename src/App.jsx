@@ -34,11 +34,11 @@ const MARQUEE_ITEMS = [
 ];
 
 const CLIENTS = [
-  { name: 'FatakPay', sub: 'Fintech & Digital Credit', logo: 'assets/clients/fatakpay.png', badge: 'FatakPay', bg: '#FFFFFF', fg: '#3B1E6D', accent: '#F97316' },
-  { name: 'L&T Finance', sub: 'NBFC & Retail Lending', logo: 'assets/clients/lt-finance.png', badge: 'L&T Finance', bg: '#FACC15', fg: '#111827', accent: '#0284C7' },
-  { name: 'SpoctoX', sub: 'AI & Collections Tech', logo: 'assets/clients/spoctox.png', badge: 'spocto X', bg: '#FFFFFF', fg: '#111827', accent: '#2563EB' },
-  { name: 'Startek', sub: 'Global CX & Operations', logo: 'assets/clients/startek.png', badge: 'STARTEK', bg: '#FFFFFF', fg: '#1F2937', accent: '#9333EA' },
-  { name: 'Northern Arc', sub: 'Structured Credit & Capital', logo: 'assets/clients/northern-arc.png', badge: 'NORTHERN ARC', bg: '#FFFFFF', fg: '#0F172A', accent: '#22D3EE' },
+  { name: 'FatakPay', sub: 'Fintech & Digital Credit', logo: '/assets/clients/fatakpay.png', badge: 'FatakPay', bg: '#FFFFFF', fg: '#3B1E6D', accent: '#F97316' },
+  { name: 'L&T Finance', sub: 'NBFC & Retail Lending', logo: '/assets/clients/lt-finance.png', badge: 'L&T Finance', bg: '#FACC15', fg: '#111827', accent: '#0284C7' },
+  { name: 'SpoctoX', sub: 'AI & Collections Tech', logo: '/assets/clients/spoctox.png', badge: 'spocto X', bg: '#FFFFFF', fg: '#111827', accent: '#2563EB' },
+  { name: 'Startek', sub: 'Global CX & Operations', logo: '/assets/clients/startek.png', badge: 'STARTEK', bg: '#FFFFFF', fg: '#1F2937', accent: '#9333EA' },
+  { name: 'Northern Arc', sub: 'Structured Credit & Capital', logo: '/assets/clients/northern-arc.png', badge: 'NORTHERN ARC', bg: '#FFFFFF', fg: '#0F172A', accent: '#22D3EE' },
 ];
 
 const SERVICES = [
@@ -166,7 +166,7 @@ const LEADERS = [
     role: 'Director • Head of RPO & Bulk Hiring',
     exp: '17 Years Experience',
     bio: 'Leads CXO mandates, BFSI key accounts, and Atlas Talent Hub’s 5-year expansion across Mumbai and Navi Mumbai. As Head of RPO & Bulk Hiring, he architects high-velocity recruitment drives, dedicated talent pods, SLA governance, and multi-location assessment frameworks.',
-    img: 'Hari_Golla.png',
+    img: '/Hari_Golla.png',
   },
 ];
 
@@ -266,26 +266,28 @@ function useViewportSlots() {
   return sizes;
 }
 
-function BrandLogo({ className = 'h-11 sm:h-14' }) {
+function BrandLogo({ className = 'h-14 w-[320px] max-w-full', style }) {
   const [imgError, setImgError] = useState(false);
 
   if (!imgError) {
     return (
       <img
-        src="Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
+        src="/Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
         alt="Atlas Talent Hub"
+        style={style}
         onError={() => setImgError(true)}
-        className={`${className} w-auto object-contain rounded-xl bg-[#FAF9F6] px-2.5 py-1 shadow-lg border border-amber-200/40`}
+        className={`${className} object-contain rounded-xl bg-[#FAF9F6] px-3 py-1.5 shadow-lg border border-amber-200/40`}
       />
     );
   }
 
   return (
     <div
+      style={style}
       className={`${className} inline-flex items-center justify-center rounded-xl bg-[#FAF9F6] px-3 py-1 shadow-lg border border-amber-200/40`}
       aria-label="Atlas Talent Hub"
     >
-      <svg viewBox="0 0 220 130" className="h-full w-auto" role="img" aria-label="Atlas Talent Hub">
+      <svg viewBox="0 0 220 130" className="h-full w-full" role="img" aria-label="Atlas Talent Hub">
         <g transform="translate(50, 2) scale(1.0)">
           <polygon points="48,10 58,21 30,48 12,48" fill="#1A2226" />
           <polygon points="12,52 48,90 66,70 54,58 48,65 34,52" fill="#1A2226" />
@@ -563,7 +565,7 @@ export default function App() {
     } else if (t.includes('client')) {
       reply =
         'Our valued clients include FatakPay, L&T Finance, SpoctoX, Startek, and Northern Arc, along with specialized recovery and FinServe partners.';
-    } else if (t.includes('office') || t.includes('vashi') || t.includes('mahape') || t.includes('address') || t.includes('location')) {
+    } else if (t.includes('office') || t.includes('mahape') || t.includes('address') || t.includes('location')) {
       reply =
         'Our corporate office is at: Premises No. 401, Fourth Floor, "A" Wing, "TECHNOCITY", TTC Industrial area, MIDC Mahape, Navi Mumbai, Tal. & Dist. Thane, 400710.';
     } else if (t.includes('hi') || t.includes('hello') || t.includes('hey')) {
@@ -628,10 +630,10 @@ export default function App() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-2">
             <a href="#home" className="flex items-center shrink-0">
-              <BrandLogo className="h-14 sm:h-[74px] px-5 sm:px-8" />
+              <BrandLogo className="h-14 sm:h-[74px] w-[320px] max-w-full" />
             </a>
 
-            <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-200">
+            <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-200">
               <a href="#home" className="hover:text-white transition-colors">Home</a>
               <a href="#about" className="hover:text-white transition-colors">About</a>
               <a href="#clients" className="hover:text-white transition-colors">Clients</a>
@@ -848,7 +850,7 @@ export default function App() {
                 Rooted in Execution
               </h2>
               <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Headquartered in Vashi, Navi Mumbai, Atlas Talent Hub brings 15+ years of HR industry leadership and 5 years of specialized delivery across BFSI, fintech, IT, and enterprise mandates. We pair disciplined market mapping with statutory compliance so teams scale without friction.
+                Headquartered in MIDC Mahape, Navi Mumbai, Atlas Talent Hub brings 15+ years of HR industry leadership and 5 years of specialized delivery across BFSI, fintech, IT, and enterprise mandates. We pair disciplined market mapping with statutory compliance so teams scale without friction.
               </p>
               <div className="grid sm:grid-cols-2 gap-4 pt-1">
                 <div className="bg-white rounded-2xl p-4 border border-slate-200/80">
@@ -935,9 +937,9 @@ export default function App() {
                     whileHover={{ y: -10, scale: 1.03 }}
                     transition={{ duration: 0.28 }}
                     className="h-full bg-[#F4F7FB] rounded-3xl border border-slate-200/80 hover:border-[#2563EB]/60 p-5 sm:p-6 flex flex-col items-center text-center justify-between gap-4 shadow-sm hover:shadow-2xl transition-shadow"
-                >
-                  <ClientLogoTile client={c} />
-                  <div>
+                  >
+                    <ClientLogoTile client={c} />
+                    <div>
                       <div className="text-base font-extrabold text-[#0B1528]">{c.name}</div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569] mt-0.5">
                         {c.sub}
@@ -1318,7 +1320,7 @@ export default function App() {
                 Get in Touch with Atlas Talent Hub
               </h2>
               <p className="text-sm text-[#475569] mt-2 max-w-xl mx-auto">
-                Visit our Vashi corporate office, submit an employer hiring mandate, or share your candidate profile directly with our team.
+                Visit our MIDC Mahape corporate office, submit an employer hiring mandate, or share your candidate profile directly with our team.
               </p>
             </div>
 
@@ -1612,7 +1614,7 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-10 border-b border-white/10 text-sm">
             <div>
               <a href="#home" className="inline-flex items-center">
-                <BrandLogo className="h-14 sm:h-16" />
+                <BrandLogo className="w-[350px] h-[250px] max-w-full" />
               </a>
               <p className="text-slate-400 mt-3 leading-relaxed">
                 15+ years of HR industry experience and 5 years leading Atlas Talent Hub across India and overseas.
