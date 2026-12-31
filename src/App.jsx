@@ -266,28 +266,40 @@ function useViewportSlots() {
   return sizes;
 }
 
-function BrandLogo({ className = 'h-14 w-[320px] max-w-full', style }) {
+function BrandLogo({ className = 'h-12 sm:h-14', bare = false, zoom = false }) {
   const [imgError, setImgError] = useState(false);
 
   if (!imgError) {
     return (
-      <img
-        src="/Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
-        alt="Atlas Talent Hub"
-        style={style}
-        onError={() => setImgError(true)}
-        className={`${className} object-contain rounded-xl bg-[#FAF9F6] px-3 py-1.5 shadow-lg border border-amber-200/40`}
-      />
+      <div
+        className={`${className} inline-flex items-center justify-center overflow-hidden ${
+          bare
+            ? 'bg-transparent px-1 py-0.5'
+            : 'rounded-xl bg-[#FAF9F6] px-2.5 py-1 shadow-lg border border-amber-200/40'
+        }`}
+      >
+        <img
+          src="/Atlas_Talent_Hub_logo_design_b16d111d_2K.png"
+          alt="Atlas Talent Hub"
+          onError={() => setImgError(true)}
+          className={`h-full w-auto max-w-none object-contain transition-transform ${
+            zoom ? 'scale-[1.28] origin-center' : ''
+          }`}
+        />
+      </div>
     );
   }
 
   return (
     <div
-      style={style}
-      className={`${className} inline-flex items-center justify-center rounded-xl bg-[#FAF9F6] px-3 py-1 shadow-lg border border-amber-200/40`}
+      className={`${className} inline-flex items-center justify-center overflow-hidden ${
+        bare
+          ? 'bg-transparent px-1 py-0.5'
+          : 'rounded-xl bg-[#FAF9F6] px-3 py-1 shadow-lg border border-amber-200/40'
+      }`}
       aria-label="Atlas Talent Hub"
     >
-      <svg viewBox="0 0 220 130" className="h-full w-full" role="img" aria-label="Atlas Talent Hub">
+      <svg viewBox="0 0 220 130" className="h-full w-auto" role="img" aria-label="Atlas Talent Hub">
         <g transform="translate(50, 2) scale(1.0)">
           <polygon points="48,10 58,21 30,48 12,48" fill="#1A2226" />
           <polygon points="12,52 48,90 66,70 54,58 48,65 34,52" fill="#1A2226" />
@@ -620,35 +632,35 @@ export default function App() {
           }
         `}</style>
 
-        {/* Sticky Navigation with Glassmorphism */}
+        {/* Sticky Navigation — Cream Glassmorphic Bar */}
         <header
-          className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 backdrop-blur-xl ${
+          className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 backdrop-blur-xl text-[#0F172A] ${
             scrolled
-              ? 'bg-[#0B1528]/85 shadow-xl border-b border-white/15'
-              : 'bg-[#0B1528]/45 border-b border-white/10'
+              ? 'bg-[#FAF9F6]/95 shadow-lg border-b border-slate-900/15'
+              : 'bg-[#FAF9F6]/90 border-b border-slate-900/10'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-2">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-3">
             <a href="#home" className="flex items-center shrink-0">
-              <BrandLogo className="h-14 sm:h-[74px] w-[320px] max-w-full" />
+              <BrandLogo className="h-12 sm:h-16 w-[170px] sm:w-[220px]" bare zoom />
             </a>
 
-            <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-200">
-              <a href="#home" className="hover:text-white transition-colors">Home</a>
-              <a href="#about" className="hover:text-white transition-colors">About</a>
-              <a href="#clients" className="hover:text-white transition-colors">Clients</a>
-              <a href="#services" className="hover:text-white transition-colors">Services</a>
-              <a href="#sectors" className="hover:text-white transition-colors">Sectors</a>
-              <a href="#team" className="hover:text-white transition-colors">Leadership</a>
-              <a href="#contact" className="hover:text-white transition-colors">Contact</a>
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-semibold text-slate-800 whitespace-nowrap">
+              <a href="#home" className="hover:text-[#2563EB] transition-colors">Home</a>
+              <a href="#about" className="hover:text-[#2563EB] transition-colors">About</a>
+              <a href="#clients" className="hover:text-[#2563EB] transition-colors">Clients</a>
+              <a href="#services" className="hover:text-[#2563EB] transition-colors">Services</a>
+              <a href="#sectors" className="hover:text-[#2563EB] transition-colors">Sectors</a>
+              <a href="#team" className="hover:text-[#2563EB] transition-colors">Leadership</a>
+              <a href="#contact" className="hover:text-[#2563EB] transition-colors">Contact</a>
             </nav>
 
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
               <a
                 href="https://wa.me/918879344041?text=Hello%20Atlas%20Talent%20Hub%2C%20I%20need%20recruitment%20support."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow transition-colors"
+                className="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow whitespace-nowrap transition-colors"
               >
                 WhatsApp 88793 44041
               </a>
@@ -658,7 +670,7 @@ export default function App() {
                   setContactTab('employers');
                   setFormGreeting(null);
                 }}
-                className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-lg transition-colors"
+                className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-md whitespace-nowrap transition-colors"
               >
                 Hire Talent
               </a>
@@ -667,7 +679,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-lg text-white hover:bg-white/10"
+              className="lg:hidden p-2 rounded-lg text-[#0F172A] hover:bg-slate-900/10"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -680,14 +692,14 @@ export default function App() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="lg:hidden bg-[#0B1528]/95 backdrop-blur-xl border-t border-white/10 px-5 py-5 space-y-3 text-sm text-slate-200"
+                className="lg:hidden bg-[#FAF9F6]/98 backdrop-blur-xl border-t border-slate-900/10 px-5 py-5 space-y-3 text-sm font-medium text-slate-800"
               >
                 {['home', 'about', 'clients', 'services', 'sectors', 'team', 'contact'].map((sec) => (
                   <a
                     key={sec}
                     href={`#${sec}`}
                     onClick={() => setMobileOpen(false)}
-                    className="block py-1.5 capitalize hover:text-white"
+                    className="block py-1.5 capitalize hover:text-[#2563EB]"
                   >
                     {sec}
                   </a>
@@ -697,7 +709,7 @@ export default function App() {
                     href="https://wa.me/918879344041?text=Hello%20Atlas%20Talent%20Hub%2C%20I%20need%20recruitment%20support."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 text-center py-2.5 rounded-full bg-emerald-500 text-white font-bold text-xs"
+                    className="flex-1 text-center py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs"
                   >
                     WhatsApp 88793 44041
                   </a>
@@ -776,13 +788,13 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.75, delay: 0.1 }}
-              className="lg:col-span-5 min-w-0"
+              className="lg:col-span-5 w-full min-w-0"
             >
-              <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[16/11] sm:h-[380px] lg:h-[420px]">
+              <div className="w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[420px]">
                 <img
                   src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80"
                   alt="Atlas Talent Hub executive consultation"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-center block"
                 />
               </div>
             </motion.div>
